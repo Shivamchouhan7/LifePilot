@@ -18,6 +18,7 @@ const fieldClass = 'mt-1 w-full rounded-lg border border-input bg-background px-
 const EMPTY_FORM = { title: '', body: '', category: '', tags: '', pinned: false, type: 'note', url: '' };
 const NOTE_TYPES = [
   { value: 'note', label: 'Note' },
+  { value: 'link', label: 'Link' },
   { value: 'interview_prep', label: 'Interview prep' },
   { value: 'resource', label: 'Resource' },
 ];

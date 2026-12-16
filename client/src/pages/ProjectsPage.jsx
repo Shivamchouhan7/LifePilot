@@ -7,6 +7,7 @@ import { EmptyState } from '../components/common/EmptyState';
 import { ErrorState } from '../components/common/ErrorState';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { Modal } from '../components/common/Modal';
+import { StatusBadge } from '../components/common/StatusBadge';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { formatDate } from '../utils/formatters';
@@ -81,9 +82,7 @@ export function ProjectsPage() {
                   </Button>
                 </div>
                 <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <Badge variant={project.status === 'completed' ? 'success' : project.status === 'planning' ? 'warning' : 'secondary'}>
-                    {project.status}
-                  </Badge>
+                  <StatusBadge status={project.status} type="project" />
                   {project.targetDate && <span className="text-xs text-muted-foreground">Due {formatDate(project.targetDate)}</span>}
                 </div>
                 <div className="mt-4">
@@ -128,6 +127,7 @@ export function ProjectsPage() {
               <select className={fieldClass} value={form.status} onChange={updateForm('status')}>
                 <option value="planning">Planning</option>
                 <option value="active">Active</option>
+                <option value="paused">Paused</option>
                 <option value="completed">Completed</option>
               </select>
             </label>

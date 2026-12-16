@@ -443,3 +443,27 @@
 
 ### Known Issue:
 - The production dependency audit remains non-clean under the approved Mongoose 8 pin; keep the remediation task open pending a future dependency-policy decision.
+
+## Frontend Contract Gap Follow-up: Project and Note Forms
+
+- **Status**: Completed
+- **Date**: 2026-12-16
+
+### What Was Built:
+- Added the API-supported `paused` status to project creation and editing, and reused the shared project status badge for consistent labels and colors.
+- Added the API-supported `link` type to the note creation and editing selector.
+
+### Validation:
+- Client `npm run lint` passed.
+- Client `npm run build` passed; Vite continues to warn about the existing oversized initial JavaScript chunk.
+- In the authenticated API-mode app, created a paused project, changed it to active and back to paused, and confirmed the paused value after reload.
+- Created a link note, edited its type away and back to link, and confirmed the type and URL after reload.
+- Captured Projects, Project Detail, and Notes at 375px, 768px, and 1280px in both themes. No horizontal overflow or browser console errors/warnings were observed.
+- Deleted the temporary QA project and note after validation.
+
+### Files Created / Updated:
+- Updated `client/src/pages/ProjectsPage.jsx`, `client/src/pages/ProjectDetailPage.jsx`, and `client/src/pages/NotesPage.jsx`.
+- Updated `docs/PROGRESS.md`.
+
+### Known Issues:
+- The existing Project Detail milestone form labels overlap at 768px; this unrelated layout issue was not changed in this follow-up.

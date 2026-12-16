@@ -6,6 +6,7 @@ import { PageHeader } from '../components/common/PageHeader';
 import { EmptyState } from '../components/common/EmptyState';
 import { ErrorState } from '../components/common/ErrorState';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
+import { StatusBadge } from '../components/common/StatusBadge';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { formatDate } from '../utils/formatters';
@@ -130,7 +131,7 @@ export function ProjectDetailPage() {
               <h2 className="text-lg font-semibold">Milestones</h2>
               <p className="text-sm text-muted-foreground">{completed} of {milestones.length} complete</p>
             </div>
-            <Badge variant={project.status === 'completed' ? 'success' : project.status === 'planning' ? 'warning' : 'secondary'}>{project.status}</Badge>
+            <StatusBadge status={project.status} type="project" />
           </div>
 
           {milestones.length ? (
@@ -193,6 +194,7 @@ export function ProjectDetailPage() {
                 <select className={fieldClass} value={form.status} onChange={updateForm('status')}>
                   <option value="planning">Planning</option>
                   <option value="active">Active</option>
+                  <option value="paused">Paused</option>
                   <option value="completed">Completed</option>
                 </select>
               </label>
