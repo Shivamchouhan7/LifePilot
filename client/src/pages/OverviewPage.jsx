@@ -22,6 +22,7 @@ import { ErrorState } from '../components/common/ErrorState';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { StatusBadge } from '../components/common/StatusBadge';
+import { USE_MOCK } from '../services/http';
 
 function MetricCard({ title, value, detail, icon: Icon, href, accent = 'text-primary' }) {
   const content = (
@@ -224,7 +225,9 @@ export function OverviewPage() {
 
       <div className="mt-6 flex items-center gap-2 text-xs text-muted-foreground">
         <CheckCircle2 className="h-4 w-4 text-success" />
-        <span>Workspace data is saved locally in this browser.</span>
+        <span>{USE_MOCK
+          ? 'Workspace data is saved locally in this browser.'
+          : 'Workspace data syncs with your LifePilot account.'}</span>
       </div>
     </div>
   );

@@ -47,12 +47,12 @@ function eventLabel(type) {
 }
 
 export function CalendarPage() {
-  const { data: events = [], isLoading, isError, error, refetch } = useCalendarEvents();
+  const [view, setView] = useState('month');
+  const [date, setDate] = useState(new Date());
+  const { data: events = [], isLoading, isError, error, refetch } = useCalendarEvents({ date, view });
   const createEvent = useCreateCalendarEvent();
   const updateEvent = useUpdateCalendarEvent();
   const deleteEvent = useDeleteCalendarEvent();
-  const [view, setView] = useState('month');
-  const [date, setDate] = useState(new Date());
   const [formOpen, setFormOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);

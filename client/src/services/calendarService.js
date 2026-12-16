@@ -2,9 +2,53 @@ import { createStorageService } from './storageService';
 import { taskService } from './taskService';
 import { applicationService } from './applicationService';
 import { projectService } from './projectService';
-import { addMinutes } from 'date-fns';
+import {
+  addDays,
+  addMinutes,
+  endOfDay,
+  endOfMonth,
+  endOfWeek,
+  startOfDay,
+  startOfMonth,
+  startOfWeek,
+} from 'date-fns';
+import { createApiService } from './apiService';
+import { http, USE_MOCK } from './http';
 
 const standaloneEventsService = createStorageService('events');
+const standaloneApiService = createApiService('/events');
+
+function getCalendarRange(range = {}) {
+  if (range.start && range.end) {
+    return { start: new Date(range.start), end: new Date(range.end) };
+  }
+  const date = range.date ? new Date(range.date) : new Date();
+  if (range.view === 'week') {
+    return {
+      start: startOfWeek(date, { weekStartsOn: 0 }),
+      end: endOfWeek(date, { weekStartsOn: 0 }),
+    };
+  }
+  if (range.view === 'day') return { start: startOfDay(date), end: endOfDay(date) };
+  if (range.view === 'agenda') {
+    return { start: startOfDay(date), end: endOfDay(addDays(date, 30)) };
+  }
+  return {
+    start: startOfWeek(startOfMonth(date), { weekStartsOn: 0 }),
+    end: endOfWeek(endOfMonth(date), { weekStartsOn: 0 }),
+  };
+}
+
+function serializeApiEvent(event) {
+  return {
+    ...event,
+    start: new Date(event.start),
+    end: new Date(event.end || event.start),
+    entityType: event.sourceType,
+    entityId: event.sourceId,
+    isStandalone: Boolean(event.isStandalone),
+  };
+}
 
 function timedEvent(event, date) {
   const start = new Date(date);
@@ -17,6 +61,17 @@ function timedEvent(event, date) {
 
 export const calendarService = {
   async getEvents(range = {}) {
+    if (!USE_MOCK) {
+      const bounds = getCalendarRange(range);
+      const response = await http.get('/calendar/events', {
+        params: {
+          start: bounds.start.toISOString(),
+          end: bounds.end.toISOString(),
+        },
+      });
+      return response.data.data.map(serializeApiEvent);
+    }
+
     const { start, end } = range;
     const [tasks, applications, projects, standalone] = await Promise.all([
       taskService.getAll(),
@@ -122,18 +177,20 @@ export const calendarService = {
   },
 
   async getById(id) {
-    return standaloneEventsService.getById(id);
+    return USE_MOCK ? standaloneEventsService.getById(id) : standaloneApiService.getById(id);
   },
 
   async create(payload) {
-    return standaloneEventsService.create(payload);
+    return USE_MOCK ? standaloneEventsService.create(payload) : standaloneApiService.create(payload);
   },
 
   async update(id, payload) {
-    return standaloneEventsService.update(id, payload);
+    return USE_MOCK
+      ? standaloneEventsService.update(id, payload)
+      : standaloneApiService.update(id, payload);
   },
 
   async remove(id) {
-    return standaloneEventsService.remove(id);
+    return USE_MOCK ? standaloneEventsService.remove(id) : standaloneApiService.remove(id);
   },
 };

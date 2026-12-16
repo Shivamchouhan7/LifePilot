@@ -13,8 +13,9 @@ Where an entity table or other section describes current client behavior that di
 7. **Entities without Zod schemas:** Server string limits use the cited HTML `maxLength` values. Cap arrays at topics 100, lessons 200, resources 50, milestones 50, techStack 30, and Note tags 20. Add `paused` to the project form and `link` to the Note form in backend-3.
 8. **Local data:** Do not import localStorage data in v1; keep Export JSON.
 9. **Integration handoff:** Drop `docs/BACKEND_INTEGRATION.md`; backend-3 writes `docs/RUNNING.md`.
+10. **Standalone event listing:** Provide authenticated, paginated `GET /api/events` so standalone events can be listed and exported without the range-limited calendar feed.
 
-This contract describes the client data model and a proposed HTTP API. The client services currently read and write localStorage, not HTTP endpoints; all `/api/...` routes below are recommendations derived from those service operations and the backend route conventions. `.github/instructions/backend.instructions.md` does not define a field-by-field entity inventory, so the comparison below uses the explicit inventory in `.agents/rules/00-RULES-lifeos.md`. Sources are cited on each field, endpoint group, decision, and behavior. [client/src/services/storageService.js:6-69] [.agents/rules/00-RULES-lifeos.md:73-82] [.github/instructions/backend.instructions.md:37-54]
+This contract describes the client data model and approved v1 HTTP API. During Backend-0, client services used localStorage and the routes were proposed from those service operations; Backend-3 connected API mode to the implemented REST routes while retaining localStorage for mock mode. Source notes below preserve the original client behavior used to derive the API shapes. `.github/instructions/backend.instructions.md` does not define a field-by-field entity inventory, so the comparison uses the explicit inventory in `.agents/rules/00-RULES-lifeos.md`. [client/src/services/storageService.js:6-69] [.agents/rules/00-RULES-lifeos.md:73-82] [.github/instructions/backend.instructions.md:37-54]
 
 ## Entities
 
@@ -160,7 +161,7 @@ This is the object stored by the current auth stub, not a fully modeled client e
 
 ## Endpoints
 
-No client service currently calls these routes; they are the recommended REST mapping of the service methods. Plural `/api` resources, standard `{data: ...}` responses, pagination metadata, and the health route follow backend instructions. List routes should use the query parameters specified below. [client/src/services/http.js:1-21] [client/src/services/taskService.js:8-12,72-74] [client/src/services/applicationService.js:5-12,62-64] [client/src/services/learningService.js:11-52] [client/src/services/projectService.js:5-37] [client/src/services/noteService.js:5-34] [.github/instructions/backend.instructions.md:37-44]
+At contract creation, no client service called these routes; they were mapped from the service methods. Backend-1/2 implemented the server routes, and Backend-3 connected API mode to them. Plural `/api` resources, standard `{data: ...}` responses, pagination metadata, and the health route follow backend instructions. [client/src/services/http.js:1-21] [client/src/services/taskService.js:8-12,72-74] [client/src/services/applicationService.js:5-12,62-64] [client/src/services/learningService.js:11-52] [client/src/services/projectService.js:5-37] [client/src/services/noteService.js:5-34] [.github/instructions/backend.instructions.md:37-44]
 
 | method | route | purpose / request notes | source |
 |---|---|---|---|
@@ -199,12 +200,13 @@ No client service currently calls these routes; they are the recommended REST ma
 | GET | `/api/settings` | Read the user's single settings document; create defaults on first read | `client/src/services/settingsService.js:20-33`; `.github/instructions/backend.instructions.md:53` |
 | PATCH | `/api/settings` | Update settings; no delete route | `client/src/services/settingsService.js:47-65` |
 | GET | `/api/calendar/events?start=&end=` | Return derived events plus standalone events in range | `client/src/services/calendarService.js:20-25,111-121` |
+| GET | `/api/events` | List the authenticated user's standalone events; supports pagination, title search, type filtering, and sorting | Backend-3 addition; required for standalone-event export |
 | GET | `/api/events/:id` | Read a standalone event | `client/src/services/calendarService.js:124-126` |
 | POST | `/api/events` | Create a standalone event | `client/src/services/calendarService.js:128-130` |
 | PATCH | `/api/events/:id` | Update a standalone event | `client/src/services/calendarService.js:132-134` |
 | DELETE | `/api/events/:id` | Delete a standalone event | `client/src/services/calendarService.js:136-138` |
 
-**Endpoint count: 39 proposed routes.** This count includes the recommended `POST /api/auth/logout`; the backend instructions require logout revocation but do not prescribe the route path. Resource updates use `PATCH` because current service updates merge a supplied payload into the existing record. Settings supports only `GET` and `PATCH`, with defaults on first read and no delete. [client/src/services/storageService.js:42-59] [client/src/services/settingsService.js:20-65] [.github/instructions/backend.instructions.md:28,37-44,53]
+**Endpoint count: 40 routes.** This count includes the implemented `POST /api/auth/logout` for required session revocation. Resource updates use `PATCH` because service updates merge a supplied payload into the existing record. Settings supports only `GET` and `PATCH`, with defaults on first read and no delete. [client/src/services/storageService.js:42-59] [client/src/services/settingsService.js:20-65] [.github/instructions/backend.instructions.md:28,37-44,53]
 
 ### List query parameters
 
@@ -213,6 +215,7 @@ No client service currently calls these routes; they are the recommended REST ma
 | Tasks | `q`, `section`, `priority`, `status`, `category`, `tag`, `sort=dueAt\|priority`, `direction=asc\|desc`, `page`, `limit` | `client/src/utils/taskFilters.js:24-58`; `client/src/components/tasks/TaskFilters.jsx`; `.github/instructions/backend.instructions.md:43` |
 | Applications | `q`, `company`, `status`, `jobType`, `source`, `sort=company\|jobTitle\|status\|appliedDate\|interviewAt\|followUpDate`, `direction=asc\|desc`, `page`, `limit` | `client/src/utils/applicationFilters.js:7-56`; `client/src/components/applications/ApplicationFilters.jsx`; `.github/instructions/backend.instructions.md:43` |
 | Notes | `q`, `category`, `pinned`, `sort` (recommended; current UI filters locally and orders pinned/newest first) | `client/src/pages/NotesPage.jsx:52-62`; `.github/instructions/backend.instructions.md:43` |
+| Standalone events | `q`, `type`, `sort=title\|type\|start\|end`, `direction=asc\|desc`, `page`, `limit` | Backend-3 addition; required to list every stored standalone event for export |
 | Calendar | `start`, `end` as ISO instants; filter events to the requested range | `client/src/services/calendarService.js:20-22,111-121` |
 | Other lists | `page` (default 1), `limit` (default 100, max 500); add only filters needed by client controls | `.github/instructions/backend.instructions.md:43` |
 
@@ -231,7 +234,9 @@ For lists it aggregates over (task sections, Overview, Analytics), the client re
 | Client list filtering/search/sorting and application counts | `client/src/utils/taskFilters.js:24-58`; `client/src/utils/applicationFilters.js:7-77`; `client/src/pages/NotesPage.jsx:52-62` | Implement equivalent list query parameters/pagination; return consistent ordering and totals. Keep timezone-sensitive task section classification in client. |
 | User ownership/auth guard | `client/src/context/AuthContext.jsx:3-74`; `.github/instructions/backend.instructions.md:28-34` | Authenticate all routes except the explicitly public health/register/login/refresh routes; apply `userId` to every query and never accept it from input. |
 
-## Frontend assumptions to change in backend-3
+## Frontend assumptions captured before Backend-3
+
+This numbered list records migration requirements identified during Backend-0; it is not a current completion checklist. See `docs/PROGRESS.md` for implementation status and remaining issues.
 
 1. Replace localStorage service implementations with API calls while retaining React Query hook ownership and invalidation. The current entity services delegate to `createStorageService`; `http.js` only adds a stored Bearer token and is not used by those services. [client/src/services/storageService.js:6-69] [client/src/services/http.js:1-21] [client/src/hooks/useTasks.js:1-79] [client/src/hooks/useApplications.js:1-108]
 2. Adapt consumers to the backend response envelope and pagination metadata rather than treating every list as a complete local array. [client/src/hooks/useTasks.js:1-79] [.github/instructions/backend.instructions.md:37-44]
@@ -275,9 +280,11 @@ These questions are decided; see the Approved decisions section. Evidence is ret
 7. **What are the exact stored fields where the rules are broad or underspecified?** Decided. See Approved decisions (7) for the additional server limits and frontend enum changes; the entity tables document stored fields. Evidence: [client/src/services/settingsService.js:5-17] [client/src/services/calendarService.js:7,124-137] [client/src/pages/CalendarPage.jsx:24-29,100-101,204-219] [client/src/services/learningService.js:28-47] [client/src/services/projectService.js:14-25] [client/src/services/noteService.js:14-25] [.agents/rules/00-RULES-lifeos.md:76-82]
 8. **Is one-time localStorage import needed?** Decided. Decided differently: see Approved decisions (8). Evidence: seed initialization only fills missing/empty storage and does not upload existing records. [client/src/data/seed/index.js:8-30] [client/src/utils/storage.js:1-42] [client/src/services/storageService.js:27-69]
 
-## Auth: current stub vs backend rules
+## Auth: original mock behavior vs API mode
 
-| operation | client behavior today | backend rules / gap |
+The client-behavior column below documents the original mock/localStorage implementation used during Backend-0. API-mode authentication and entity requests were connected in Backend-3; the mock behavior remains available when `VITE_USE_MOCK=true`.
+
+| operation | original mock/local behavior | backend/API mode |
 |---|---|---|
 | Register | `RegisterPage` submits `{name,email,password}` to `register`; `AuthContext.register` immediately calls local `login` and sends no HTTP request. | Public `POST /api/auth/register`; backend requires password minimum 10 and may return 403 when `ALLOW_REGISTRATION=false`. The backend rules do not define the complete request/response field schema. [client/src/pages/RegisterPage.jsx:21-25] [client/src/context/AuthContext.jsx:60-62] [.github/instructions/backend.instructions.md:30,34] |
 | Login | Login form submits email/password; demo button uses fixed demo credentials. `AuthContext.login` ignores password and creates a fake token with a 24-hour expiry. | Public `POST /api/auth/login`; return a 15-minute access JWT for `Authorization: Bearer` and set an opaque 7-day refresh cookie. [client/src/pages/LoginPage.jsx:28-42,65-90] [client/src/context/AuthContext.jsx:41-53] [.github/instructions/backend.instructions.md:28-30] |

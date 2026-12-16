@@ -1,20 +1,24 @@
 import { createStorageService } from './storageService';
 import { storage } from '../utils/storage';
 import { getNextDueDate } from '../utils/taskRecurrence';
+import { createApiService } from './apiService';
+import { USE_MOCK } from './http';
 
 const baseService = createStorageService('tasks');
+const apiService = createApiService('/tasks');
 const updateQueues = new Map();
 
 export const taskService = {
   async getAll(params) {
-    return baseService.getAll(params);
+    return USE_MOCK ? baseService.getAll(params) : apiService.getAll(params);
   },
 
   async getById(id) {
-    return baseService.getById(id);
+    return USE_MOCK ? baseService.getById(id) : apiService.getById(id);
   },
 
   async create(payload) {
+    if (!USE_MOCK) return apiService.create(payload);
     const savedSettings = storage.get('settings', [])[0];
     const configuredPriority = savedSettings?.defaultTaskPriority;
     const defaultPriority = ['high', 'medium', 'low'].includes(configuredPriority)
@@ -38,6 +42,7 @@ export const taskService = {
   },
 
   async update(id, payload) {
+    if (!USE_MOCK) return apiService.update(id, payload);
     const previous = updateQueues.get(id) || Promise.resolve();
     const current = previous.catch(() => undefined).then(async () => {
       const existing = await baseService.getById(id);
@@ -81,6 +86,6 @@ export const taskService = {
   },
 
   async remove(id) {
-    return baseService.remove(id);
+    return USE_MOCK ? baseService.remove(id) : apiService.remove(id);
   },
 };

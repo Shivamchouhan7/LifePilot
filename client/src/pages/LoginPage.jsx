@@ -5,10 +5,12 @@ import { Logo } from '../components/layout/Logo';
 import { Button } from '../components/ui/button';
 import { ThemeToggle } from '../components/common/ThemeToggle';
 import { ArrowRight, Lock, Mail } from 'lucide-react';
+import { toast } from 'sonner';
+import { USE_MOCK } from '../services/http';
 
 export function LoginPage() {
-  const [email, setEmail] = useState('alex.morgan@example.com');
-  const [password, setPassword] = useState('••••••••');
+  const [email, setEmail] = useState(USE_MOCK ? 'alex.morgan@example.com' : '');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const { login, isAuthenticated } = useAuth();
   const navigate = useNavigate();
@@ -30,6 +32,8 @@ export function LoginPage() {
     setLoading(true);
     try {
       await login(email, password);
+    } catch (error) {
+      toast.error(error.message || 'Sign in failed.');
     } finally {
       setLoading(false);
     }
@@ -108,7 +112,7 @@ export function LoginPage() {
             <div className="border-t border-border w-full" />
           </div>
 
-          <Button
+          {USE_MOCK && <Button
             variant="outline"
             onClick={handleDemoLogin}
             disabled={loading}
@@ -116,7 +120,7 @@ export function LoginPage() {
           >
             <span>One-Click Demo Login</span>
             <ArrowRight className="h-4 w-4" />
-          </Button>
+          </Button>}
 
           <p className="text-center text-xs text-muted-foreground pt-2">
             Don&apos;t have an account?{' '}

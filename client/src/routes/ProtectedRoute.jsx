@@ -1,9 +1,10 @@
 import React from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { ErrorState } from '../components/common/ErrorState';
 
 export function ProtectedRoute() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, authError, retryAuth } = useAuth();
   const location = useLocation();
 
   if (isLoading) {
@@ -13,6 +14,18 @@ export function ProtectedRoute() {
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
           <span className="text-xs text-muted-foreground">Loading LifePilot...</span>
         </div>
+      </div>
+    );
+  }
+
+  if (authError) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background p-4 text-foreground">
+        <ErrorState
+          title="Your session could not be restored"
+          description={authError}
+          onRetry={retryAuth}
+        />
       </div>
     );
   }

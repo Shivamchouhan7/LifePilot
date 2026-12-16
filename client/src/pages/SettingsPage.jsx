@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Download, RotateCcw, Save, Settings2 } from 'lucide-react';
+import { Save } from 'lucide-react';
 import { PageHeader } from '../components/common/PageHeader';
 import { ErrorState } from '../components/common/ErrorState';
 import { Button } from '../components/ui/button';
@@ -8,14 +8,14 @@ import { useSettings, useUpdateSettings } from '../hooks/useSettings';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { resetSeedData } from '../data/seed';
-import { storage } from '../utils/storage';
+import { USE_MOCK } from '../services/http';
+import { exportWorkspaceData } from '../services/dataExportService';
+import { SettingsDataActions } from '../components/settings/SettingsDataActions';
 
 const DEFAULT_PROFILE = {
   name: 'Alex Morgan',
   role: 'Staff Frontend Engineer',
 };
-
-const EXPORT_ENTITIES = ['tasks', 'applications', 'learning', 'projects', 'notes', 'events', 'settings'];
 
 function SettingSection({ title, description, children }) {
   return (
@@ -50,6 +50,7 @@ export function SettingsPage() {
   const [form, setForm] = useState(null);
   const [notice, setNotice] = useState(null);
   const [resetting, setResetting] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     if (settingsQuery.data) {
@@ -97,11 +98,10 @@ export function SettingsPage() {
     }
   };
 
-  const handleExport = () => {
+  const handleExport = async () => {
+    setExporting(true);
     try {
-      const data = Object.fromEntries(
-        EXPORT_ENTITIES.map((entity) => [entity, storage.get(entity, [])])
-      );
+      const data = await exportWorkspaceData();
       const file = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), data }, null, 2)], {
         type: 'application/json',
       });
@@ -112,10 +112,12 @@ export function SettingsPage() {
       document.body.appendChild(link);
       link.click();
       link.remove();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       setNotice({ type: 'success', text: 'Your LifePilot data has been exported.' });
     } catch (error) {
       setNotice({ type: 'error', text: error.message || 'Your data could not be exported.' });
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -141,7 +143,9 @@ export function SettingsPage() {
       <PageHeader
         title="Settings"
         breadcrumbs={[{ label: 'Settings' }]}
-        description="Manage your profile, workspace preferences, and local data."
+        description={USE_MOCK
+          ? 'Manage your profile, workspace preferences, and local data.'
+          : 'Manage your profile and account preferences.'}
         actions={(
           <Button type="submit" form="settings-form" size="sm" disabled={updateSettings.isPending}>
             <Save className="mr-2 h-4 w-4" />
@@ -181,7 +185,10 @@ export function SettingsPage() {
                 autoComplete="organization-title"
               />
             </Field>
-            <Field label="Account email" description="Email changes are not supported for the local demo account.">
+            <Field
+              label="Account email"
+              description={USE_MOCK ? 'Email changes are not supported for the local demo account.' : 'This is the email associated with your account.'}
+            >
               <input className={inputClass} value={user?.email || form.profile.email || ''} readOnly />
             </Field>
           </div>
@@ -245,20 +252,12 @@ export function SettingsPage() {
         </SettingSection>
       </form>
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-2">
-        <SettingSection title="Export your data" description="Download a JSON copy of your locally saved workspace records.">
-          <Button type="button" variant="outline" onClick={handleExport}>
-            <Download className="mr-2 h-4 w-4" />
-            Export workspace data
-          </Button>
-        </SettingSection>
-        <SettingSection title="Reset workspace" description="Replace saved workspace records with the original demo data.">
-          <Button type="button" variant="destructive" onClick={handleReset} disabled={resetting}>
-            {resetting ? <Settings2 className="mr-2 h-4 w-4 animate-spin" /> : <RotateCcw className="mr-2 h-4 w-4" />}
-            {resetting ? 'Resetting…' : 'Reset to demo data'}
-          </Button>
-        </SettingSection>
-      </div>
+      <SettingsDataActions
+        onExport={handleExport}
+        onReset={handleReset}
+        exporting={exporting}
+        resetting={resetting}
+      />
     </div>
   );
 }

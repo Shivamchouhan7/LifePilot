@@ -334,3 +334,112 @@
 
 - Added the approved v1 decisions for recurrence, date formats, PATCH updates, list aggregation, status notes, limits, local data export, and the backend handoff.
 - Added authenticated `/api/auth/me` and `/api/auth/password` routes (39 proposed routes total), clarified the task recurrence mismatch, and marked contract questions decided.
+
+## Backend-1: Server Foundation & Authentication
+
+- **Status**: Completed
+- **Date**: 2026-12-16
+
+### What Was Built:
+- Validated the existing Express/Mongoose server foundation and authentication implementation against the approved contract.
+- Started the API using the configured non-SRV MongoDB URI; `GET /api/health` returned `{"data":{"status":"ok"}}`.
+- Confirmed `server/.env` is ignored and not tracked.
+
+### Validation:
+- `npm run lint` passed.
+- `npm test` passed: 4 test files, 17 tests.
+- Live smoke checks: health returned HTTP 200; invalid registration returned HTTP 400 with `VALIDATION_ERROR`; unauthenticated `GET /api/auth/me` returned HTTP 401 with `UNAUTHENTICATED`.
+- `npm audit --omit=dev` reported 2 critical MongoDB Node.js driver findings through Mongoose 8.24.11 / MongoDB driver 6.20. The suggested automatic fix requires a breaking Mongoose 9 upgrade and was not applied.
+
+### Files Created / Updated:
+- Validated the existing Backend-1 files under `server/src/` and `server/tests/`; no application code or dependencies were changed during this validation.
+- Updated `docs/PROGRESS.md`.
+
+### Known Issues:
+- Production dependency audit remains blocked by 2 critical MongoDB driver advisories. Resolve the dependency-version policy before considering the backend production-ready.
+
+## Backend-2: Entity APIs
+
+- **Status**: Completed
+- **Date**: 2026-12-16
+
+### What Was Built:
+- Added authenticated CRUD and list APIs for tasks, applications, learning goals, projects, notes, and standalone calendar events, plus calendar feed and settings endpoints.
+- Added strict Zod validation for request bodies, query parameters, and route parameters; resource queries are scoped to the authenticated user and hide cross-user resources as 404.
+- Implemented derived learning/project progress, application status history, task completion timestamps, recurring-task creation with duplicate-transition protection, calendar event aggregation, settings defaults, and a production-disabled per-user seed script.
+- Added focused integration coverage for validation, authentication, user isolation, status history, recurring-task idempotency/clearing, settings defaults, and derived calendar events.
+
+### Validation:
+- `npm run lint` passed.
+- `npm test` passed: 5 test files, 23 tests.
+- Live API smoke checks returned expected statuses across task, application, learning-goal, project, note, settings, standalone-event, and calendar routes. The checks included an unauthenticated request (401) and a rejected server-owned `userId` field (400); temporary smoke account data was removed.
+- `GET /api/health` returned `{"data":{"status":"ok"}}`.
+- `server/.env` is not tracked; `server/.env.example` is present.
+- `npm audit --omit=dev` reports 2 critical vulnerabilities through the MongoDB driver nested under Mongoose 8.24.11. The report lists GHSA-qmhq-mh7j-xr7c, GHSA-77w5-j825-v4qm, and GHSA-c5cf-gf4q-92vj; its suggested fix requires a breaking Mongoose 9 upgrade and was not applied.
+
+### Files Created / Updated:
+- Added Backend-2 models, validators, services, controllers, routes, shared utilities, and `server/scripts/seed.js`.
+- Added `server/tests/backend-resources.test.js`; updated task recurrence/calendar utilities and `server/src/app.js`.
+- Updated `docs/PROGRESS.md`.
+
+### Known Issues:
+- The production dependency audit remains blocked by the critical MongoDB driver findings; resolve the pinned Mongoose 8 dependency policy before production deployment.
+- Frontend REST integration is recorded in the following Backend-3 section.
+
+## Backend-3: Frontend Integration
+
+- **Status**: Completed
+- **Date**: 2026-12-16
+
+### What Was Built:
+- Connected API-mode authentication and entity services to the Express API, including access-token refresh, session expiry, account settings, calendar events, and paginated collection reads.
+- Cached the authenticated account profile locally so session restoration after reload does not repeatedly call `/api/auth/me`; API requests remain protected by the server.
+- Matched the registration form's native password limits and guidance to the server's 10–128-character validation.
+- Added authenticated, paginated `GET /api/events` support to the API contract and resource API, including strict query validation and owner isolation.
+- Updated API-mode JSON export to page through all entity collections, including standalone events; retained local reset controls only in mock mode.
+- Added `docs/RUNNING.md` and `client/.env.example` with local frontend/backend run configuration.
+
+### Validation:
+- Client `npm run lint` passed.
+- Client `npm run build` passed; Vite reports the existing 1.345 MB initial JavaScript chunk warning.
+- Server `npm run lint` passed.
+- Server `npm test` passed: 5 test files, 24 tests.
+- Live API checks: `/api/health` returned HTTP 200; unauthenticated `GET /api/events` returned HTTP 401; authenticated paginated listing returned HTTP 200 with pagination metadata; `limit=501` returned HTTP 400 `VALIDATION_ERROR`.
+- Browser smoke check created and completed a task, reloaded the page, and confirmed the completed state persisted without another `/api/auth/me` request. A standalone event was listed and included in the export request sequence; all exported entity and settings requests returned HTTP 200.
+- Checked 54 page/theme/viewport combinations across the nine authenticated app routes at 375px, 768px, and 1280px in both themes; no horizontal overflow, page errors, or console errors occurred during that pass.
+- Removed both temporary QA accounts and their six owned records. Confirmed `server/.env` is ignored and untracked.
+- `npm audit --omit=dev` still reports two critical MongoDB driver vulnerabilities; the suggested fix upgrades to Mongoose 9 and was not applied because it violates the pinned Mongoose 8 policy.
+
+### Files Created / Updated:
+- Updated the frontend authentication context, route guard, app startup, login/register, Overview, Calendar, Settings, and API-backed entity services.
+- Added shared API/auth/export services and `client/src/components/settings/SettingsDataActions.jsx`.
+- Updated `server/src/routes/events.routes.js`, `server/src/validators/calendar.validators.js`, and `server/tests/backend-resources.test.js`.
+- Updated `docs/API_CONTRACT.md`, added `docs/RUNNING.md` and `client/.env.example`, and updated `docs/PROGRESS.md`.
+
+### Known Issues:
+- `npm audit --omit=dev` still reports two critical MongoDB driver findings through pinned Mongoose 8.24.11. The verified runtime URI is non-SRV and sets neither `timeoutMS` nor OIDC; server source does not configure OIDC callbacks. These mitigate the applicable exploit conditions but do not make the audit clean. Keep the remediation task open until the pinned-major policy is reviewed.
+- Browser automation confirmed the export requests and success notice but did not expose a native download event, so the downloaded JSON file was not independently inspected.
+- The production build continues to warn about the oversized initial JavaScript chunk.
+
+## Backend Audit Mitigation Documentation
+
+- **Status**: Documented; audit remediation remains open
+- **Date**: 2026-12-16
+
+### What Was Updated:
+- Documented that the verified non-SRV `mongodb://` URI avoids the affected SRV lookup path, the runtime URI does not set `timeoutMS` or request OIDC, and server source does not configure OIDC callbacks.
+- Kept Mongoose 8.24.11 pinned; no code, dependency, or lockfile changes were made. These configuration mitigations do not remove the audit findings.
+
+### Validation:
+- `npm run lint` passed.
+- `npm test` passed: 5 test files, 24 tests.
+- `npm audit --omit=dev` continues to report 2 critical MongoDB driver findings; npm recommends a breaking Mongoose 9 upgrade, which was not applied.
+- Live checks: `GET /api/health` returned HTTP 200 and unauthenticated `GET /api/events` returned HTTP 401. The authenticated invalid-pagination case returned HTTP 400 in the resource API test suite.
+- `server/.env` remains ignored and untracked.
+
+### Files Updated:
+- `docs/RUNNING.md`
+- `docs/PROGRESS.md`
+
+### Known Issue:
+- The production dependency audit remains non-clean under the approved Mongoose 8 pin; keep the remediation task open pending a future dependency-policy decision.
