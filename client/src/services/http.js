@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const baseURL = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/+$/, '');
-const isMock = import.meta.env.VITE_USE_MOCK !== 'false';
+const isMock = import.meta.env.VITE_USE_MOCK === 'true';
 export const ACCESS_TOKEN_KEY = 'lifepilot:auth_token';
 export const HAS_REFRESH_SESSION_KEY = 'lifepilot:has_refresh_session';
 export const AUTH_EXPIRED_EVENT = 'lifepilot:auth-expired';
