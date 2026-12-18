@@ -475,3 +475,27 @@
 - Used touch emulation at 390px to navigate from Projects to Tasks and verify saved Kanban moves from To Do to In Progress and Interested to Applied using mock data. Enlarged the application drag handle on phones.
 - Registered a new account against an isolated API and checked empty workspace views. Simulated a slow, failing Tasks request and verified loading placeholders, the error message and successful retry.
 - Upgraded to Mongoose 9.13.6 and mongodb-memory-server 12.0.0 with approval. The server now requires Node.js 20.19.0 or newer. The live production audit returned zero findings. The full audit still reported six moderate and three critical findings in development dependencies outside the MongoDB packages.
+
+## 2026-12-18 | Development Dependency Audit Follow-up
+
+- **Status**: Production audit clean; development-only findings remain
+
+### What Was Updated:
+- Updated the existing Vitest 3 dev dependency from 3.2.4 to 3.2.7.
+- Applied the compatible `cross-spawn` patch update from 7.0.6 to 7.1.2.
+- Kept ESLint at 8.57.1 to preserve the required frontend/backend major-version match; no forced major upgrades or dependency overrides were applied.
+
+### Validation:
+- `npm run lint` passed in `server/`.
+- `npm test` passed: 5 test files, 24 tests.
+- `npm audit --omit=dev` reported zero vulnerabilities.
+- The full `npm audit` reports 8 development-only findings (6 moderate, 2 critical): Vitest/Tinypool and the ESLint-to-glob dependency chain. npm recommends breaking Vitest 5 and ESLint 10 upgrades; those are outside this approved change.
+- Smoke tests returned HTTP 200 for `/api/health`, HTTP 400 `VALIDATION_ERROR` for an empty registration body, and HTTP 401 `UNAUTHENTICATED` for unauthenticated `GET /api/events`.
+
+### Files Updated:
+- `server/package.json`
+- `server/package-lock.json`
+- `docs/PROGRESS.md`
+
+### Known Issues:
+- The development dependency audit is not clean. Resolve the Vitest/Tinypool and ESLint/glob advisories only after approving the required major-version compatibility changes; the production dependency audit is clean.
