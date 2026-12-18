@@ -17,7 +17,7 @@ export function ApplicationCard({ application, dragHandleProps = {}, isDragging 
       <div className="flex items-start gap-2">
         <div
           {...dragHandleProps}
-          className="mt-1 cursor-grab rounded p-1 text-muted-foreground hover:bg-muted active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="-ml-2 flex h-11 w-11 shrink-0 cursor-grab items-center justify-center rounded sm:ml-0 sm:mt-1 sm:h-6 sm:w-6 text-muted-foreground hover:bg-muted active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label={`Move ${application.company} — ${application.jobTitle}`}
           title="Drag or press Space to move"
         >

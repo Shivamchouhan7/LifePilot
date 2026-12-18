@@ -123,7 +123,7 @@ export function OverviewPage() {
         </div>
       )}
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
         <section className="rounded-xl border border-border bg-card p-5 shadow-sm">
           <SectionHeading title="Upcoming this week" href="/calendar" />
           {upcomingEvents.length ? (
@@ -173,7 +173,7 @@ export function OverviewPage() {
         </section>
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
         <section className="rounded-xl border border-border bg-card p-5 shadow-sm">
           <SectionHeading title="Project progress" href="/projects" />
           {projects.length ? (

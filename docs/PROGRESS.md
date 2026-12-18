@@ -467,3 +467,11 @@
 
 ### Known Issues:
 - The existing Project Detail milestone form labels overlap at 768px; this unrelated layout issue was not changed in this follow-up.
+
+## 2026-12-18 | Responsive UI and MongoDB follow-up
+
+- Resolved the 768px Project Detail milestone overlap by allowing the title, date and submit button to wrap within the card. Fixed overflow from unbroken task and project titles on Overview, Tasks, Projects and Project Detail.
+- Checked all routes in dark mode at 390px, 768px and 1024px in headless Chrome. Checked theme activation, background and page widths. No horizontal page overflow remained in the tested layouts.
+- Used touch emulation at 390px to navigate from Projects to Tasks and verify saved Kanban moves from To Do to In Progress and Interested to Applied using mock data. Enlarged the application drag handle on phones.
+- Registered a new account against an isolated API and checked empty workspace views. Simulated a slow, failing Tasks request and verified loading placeholders, the error message and successful retry.
+- Upgraded to Mongoose 9.13.6 and mongodb-memory-server 12.0.0 with approval. The server now requires Node.js 20.19.0 or newer. The live production audit returned zero findings. The full audit still reported six moderate and three critical findings in development dependencies outside the MongoDB packages.

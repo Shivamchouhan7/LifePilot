@@ -64,7 +64,7 @@ export function createAuthService(config) {
     const current = await RefreshToken.findOneAndUpdate(
       { tokenHash, revokedAt: null, expiresAt: { $gt: now } },
       { $set: { revokedAt: now } },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (!current) {

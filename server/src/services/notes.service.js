@@ -24,7 +24,7 @@ export const notesService = {
     const note = await Note.findOneAndUpdate(
       { _id: id, userId },
       { $set: payload },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!note) await findOwned(Note, userId, id);
     return toPlainDocument(note);

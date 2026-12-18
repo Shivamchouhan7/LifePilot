@@ -53,7 +53,7 @@ export const tasksService = {
       const updated = await Task.findOneAndUpdate(
         { _id: id, userId, status: { $ne: 'completed' } },
         { $set: { ...payload, status: 'completed', completedAt } },
-        { new: true, runValidators: true }
+        { returnDocument: 'after', runValidators: true }
       );
       if (!updated) return serializeTask(await findOwned(Task, userId, id));
       const recurrence = Object.hasOwn(payload, 'recurring') ? payload.recurring : current.recurring;
@@ -88,7 +88,7 @@ export const tasksService = {
     const updated = await Task.findOneAndUpdate(
       { _id: id, userId },
       { $set: update },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!updated) throw new AppError(404, 'NOT_FOUND', 'Resource not found.');
     return serializeTask(updated);

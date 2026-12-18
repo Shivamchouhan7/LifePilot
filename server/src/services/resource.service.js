@@ -25,7 +25,7 @@ export function createResourceService(Model, options = {}) {
       const item = await Model.findOneAndUpdate(
         { _id: id, userId },
         { $set: payload },
-        { new: true, runValidators: true, context: 'query' }
+        { returnDocument: 'after', runValidators: true, context: 'query' }
       );
       if (!item) {
         await findOwned(Model, userId, id);

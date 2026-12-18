@@ -11,7 +11,7 @@ export function PageHeader({
 }) {
   return (
     <div className={`mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between ${className}`}>
-      <div>
+      <div className="min-w-0 [overflow-wrap:anywhere]">
         {breadcrumbs.length > 0 && (
           <nav className="mb-1.5 flex items-center space-x-1 text-xs text-muted-foreground" aria-label="Breadcrumb">
             <Link to="/" className="hover:text-foreground transition-colors">
@@ -38,7 +38,7 @@ export function PageHeader({
           <p className="mt-1 text-sm text-muted-foreground">{description}</p>
         )}
       </div>
-      {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
+      {actions && <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }

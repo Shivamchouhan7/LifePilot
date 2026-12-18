@@ -65,7 +65,7 @@ export function ProjectsPage() {
       ) : null}
 
       {!isLoading && !isError && projects.length > 0 && (
-        <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
           {projects.map((project) => {
             const milestones = project.milestones || [];
             const completed = milestones.filter((milestone) => milestone.done).length;

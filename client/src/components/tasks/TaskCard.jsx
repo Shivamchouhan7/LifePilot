@@ -22,7 +22,7 @@ export function TaskCard({ task, onEdit, onDelete, onToggleComplete, isUpdating 
           className="mt-1 h-4 w-4 shrink-0 accent-primary"
         />
         <div className="min-w-0 flex-1">
-          <CardTitle className={`text-sm font-medium ${isCompleted ? 'text-muted-foreground line-through' : ''}`}>
+          <CardTitle className={`break-words text-sm font-medium ${isCompleted ? 'text-muted-foreground line-through' : ''}`}>
             {task.title}
           </CardTitle>
           {task.description && <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{task.description}</p>}

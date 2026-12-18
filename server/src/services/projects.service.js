@@ -39,7 +39,7 @@ export const projectsService = {
     const project = await Project.findOneAndUpdate(
       { _id: id, userId },
       { $set: payload },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!project) await findOwned(Project, userId, id);
     return serialize(project);

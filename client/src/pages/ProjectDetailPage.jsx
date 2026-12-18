@@ -11,7 +11,7 @@ import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { formatDate } from '../utils/formatters';
 
-const fieldClass = 'mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground';
+const fieldClass = 'mt-1 block w-full min-w-0 rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground';
 const createId = () => (globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID() : `milestone_${Date.now()}`);
 const toInputDate = (date) => (date ? new Date(date).toISOString().slice(0, 10) : '');
 
@@ -124,7 +124,7 @@ export function ProjectDetailPage() {
         }
       />
 
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(300px,0.8fr)]">
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(300px,0.8fr)]">
         <section className="rounded-xl border border-border bg-card p-5 shadow-sm">
           <div className="mb-5 flex items-center justify-between gap-3">
             <div>
@@ -146,7 +146,7 @@ export function ProjectDetailPage() {
                     className="mt-1 h-4 w-4 accent-primary"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className={`text-sm font-medium ${milestone.done ? 'text-muted-foreground line-through' : ''}`}>{milestone.title}</p>
+                    <p className={`break-words text-sm font-medium ${milestone.done ? 'text-muted-foreground line-through' : ''}`}>{milestone.title}</p>
                     {milestone.dueDate && <p className="mt-1 text-xs text-muted-foreground">Due {formatDate(milestone.dueDate)}</p>}
                   </div>
                   {milestone.done && <Check className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />}
@@ -160,16 +160,16 @@ export function ProjectDetailPage() {
             <p className="rounded-lg bg-muted/40 p-4 text-sm text-muted-foreground">No milestones yet. Add one to start tracking progress.</p>
           )}
 
-          <form onSubmit={addMilestone} className="mt-5 grid gap-3 border-t border-border pt-5 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
-            <label className="text-sm font-medium">
+          <form onSubmit={addMilestone} className="mt-5 flex flex-wrap items-end gap-3 border-t border-border pt-5">
+            <label className="min-w-0 flex-[2_1_14rem] text-sm font-medium">
               New milestone
               <input className={fieldClass} value={milestoneTitle} onChange={(event) => setMilestoneTitle(event.target.value)} required maxLength={150} placeholder="What needs to be done?" />
             </label>
-            <label className="text-sm font-medium">
+            <label className="min-w-0 flex-[1_1_10rem] text-sm font-medium">
               Due date
               <input className={fieldClass} type="date" value={milestoneDate} onChange={(event) => setMilestoneDate(event.target.value)} />
             </label>
-            <Button className="self-end" type="submit" disabled={isPending}><Plus className="mr-2 h-4 w-4" />Add milestone</Button>
+            <Button className="grow sm:grow-0" type="submit" disabled={isPending}><Plus className="mr-2 h-4 w-4" />Add milestone</Button>
           </form>
         </section>
 

@@ -13,7 +13,7 @@ export function KanbanBoard({ tasks, onStatusChange, onEdit, onDelete, onToggleC
 
   return (
     <DragDropContext onDragEnd={handleDragEnd}>
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {columns.map(([status, config]) => {
           const columnTasks = tasks.filter((task) => task.status === status);
           return (

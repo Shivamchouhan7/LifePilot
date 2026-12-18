@@ -34,7 +34,7 @@ export const learningService = {
     const goal = await LearningGoal.findOneAndUpdate(
       { _id: id, userId },
       { $set: payload },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!goal) await findOwned(LearningGoal, userId, id);
     return serialize(goal);

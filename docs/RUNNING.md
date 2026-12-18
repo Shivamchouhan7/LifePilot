@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Node.js 20 or newer
+- Node.js 20.19.0 or newer
 - MongoDB connection available to the backend
 
 ## Backend
@@ -26,7 +26,7 @@ Set the required values in `server/.env` without sharing or printing the secrets
 Install dependencies once and start the API:
 
 ```powershell
-npm install
+npm ci
 npm run dev
 ```
 
@@ -56,12 +56,6 @@ npm test
 npm audit --omit=dev
 ```
 
-### MongoDB driver audit mitigation
+### MongoDB driver checks
 
-`npm audit --omit=dev` still reports two critical MongoDB driver findings under the pinned Mongoose 8.24.11 dependency. Keep Mongoose 8 pinned; do not use `npm audit fix --force` or upgrade to Mongoose 9 without explicit approval.
-
-- The verified runtime connection uses a non-SRV `mongodb://` URI. This avoids the SRV lookup path affected by [GHSA-qmhq-mh7j-xr7c](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c).
-- Neither the server source nor the verified runtime URI sets `timeoutMS`, the condition required for [GHSA-77w5-j825-v4qm](https://github.com/advisories/GHSA-77w5-j825-v4qm).
-- The runtime URI does not request OIDC, and the server source does not configure OIDC callbacks, which are required for the affected scenario in [GHSA-c5cf-gf4q-92vj](https://github.com/advisories/GHSA-c5cf-gf4q-92vj).
-
-These mitigations reduce the applicability of the advisories to the current configuration; they do not upgrade the vulnerable package or make the audit clean. Keep the audit-remediation task open and revisit after the Mongoose major-version policy is reviewed.
+Run `npm ls mongodb` from `server/` to check both Mongoose and the in-memory test server. Both should resolve MongoDB driver 7.9.0 or newer. Run `npm audit --omit=dev` with registry access to check production dependencies and `npm audit` to include test tooling.

@@ -82,7 +82,7 @@ export const applicationsService = {
       const saved = await Application.findOneAndUpdate(
         { _id: id, userId, status: current.status },
         update,
-        { new: true, runValidators: true }
+        { returnDocument: 'after', runValidators: true }
       );
       if (saved) return serialize(saved);
     }

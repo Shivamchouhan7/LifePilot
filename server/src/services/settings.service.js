@@ -14,7 +14,7 @@ export const settingsService = {
     const settings = await Settings.findOneAndUpdate(
       { userId: user._id },
       { $setOnInsert: { profile: { name: user.name, role: DEFAULT_ROLE, avatar: '' } } },
-      { new: true, upsert: true, setDefaultsOnInsert: true, runValidators: true }
+      { returnDocument: 'after', upsert: true, setDefaultsOnInsert: true, runValidators: true }
     );
     return serialize(settings, user.email);
   },
@@ -23,7 +23,7 @@ export const settingsService = {
     const current = await Settings.findOneAndUpdate(
       { userId: user._id },
       { $setOnInsert: { profile: { name: user.name, role: DEFAULT_ROLE, avatar: '' } } },
-      { new: true, upsert: true, setDefaultsOnInsert: true, runValidators: true }
+      { returnDocument: 'after', upsert: true, setDefaultsOnInsert: true, runValidators: true }
     );
     const update = {};
     for (const [key, value] of Object.entries(payload)) {
@@ -37,7 +37,7 @@ export const settingsService = {
       ? await Settings.findOneAndUpdate(
         { _id: current._id, userId: user._id },
         { $set: update },
-        { new: true, runValidators: true }
+        { returnDocument: 'after', runValidators: true }
       )
       : current;
     return serialize(settings, user.email);
